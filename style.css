@@ -39,7 +39,7 @@ textarea{font-family:inherit;color:inherit}
 .fl{width:100%;height:100%;display:block}.fl.glow{filter:drop-shadow(0 0 3px #ffe066)}
 .pulse .fl{animation:pl .9s ease-out}
 @keyframes pl{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
-#near{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 196px);max-width:420px;margin:0 auto;display:none}
+#near{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 108px);max-width:420px;margin:0 auto;display:none}
 #joy{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(42,32,23,.5);touch-action:none}
 #knob{position:absolute;left:30px;top:30px;width:46px;height:46px;border-radius:50%;background:rgba(255,246,224,.85);border:3px solid var(--ink)}
 #addBtn{position:absolute;left:16px;right:16px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
@@ -81,3 +81,12 @@ textarea#entry{-webkit-user-select:text;width:100%;resize:none;padding:12px;bord
 .shop button{border:3px solid var(--ink);background:#fff;padding:8px 2px;font:700 12px 'Nunito',sans-serif;cursor:pointer}
 .shop span{display:block;font-size:24px}
 #toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;font:700 14px 'Nunito',sans-serif;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90%;z-index:9}
+
+/* компактная шапка: шапка + карточка домика ≤ 1/4 высоты экрана */
+#hud{gap:6px}#hud .top{gap:6px}
+#hud .pill{padding:4px 8px;font-size:15px;min-height:44px}
+#flowerBtn{flex:none;width:44px;height:44px}
+#hud .bar{display:flex;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:3px 8px;font-size:14px;font-weight:700;white-space:nowrap}
+#hud .bar .seg{flex:1}#hud .bar .seg i{height:10px}
+.nc{padding:6px 10px}.nc .line{gap:6px}.nc .pips{flex:1}.nc .tag{font-size:12px;padding:2px 6px}
+.nc .row{margin-top:6px}.nc .btn.sm{min-height:34px;font-size:14px;padding:2px 8px}

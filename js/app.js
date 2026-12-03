@@ -37,12 +37,13 @@ const KEYWORDS = [
 ];
 const guess = t => (KEYWORDS.find(([, re]) => re.test(t)) || [])[0] || null;
 
+const COST_X = 4;         // множитель стоимости всего (мебель, починка)
 const FURN = [ // мебель — из telegram-версии
-  { id: 'bed', e: '🛏️', n: 'Кровать', p: 40 }, { id: 'sofa', e: '🛋️', n: 'Диван', p: 60 }, { id: 'lamp', e: '💡', n: 'Лампа', p: 20 },
-  { id: 'tv', e: '📺', n: 'ТВ', p: 80 }, { id: 'plant', e: '🪴', n: 'Цветок', p: 15 }, { id: 'books', e: '📚', n: 'Книги', p: 30 }
+  { id: 'bed', e: '🛏️', n: 'Кровать', p: 40 * COST_X }, { id: 'sofa', e: '🛋️', n: 'Диван', p: 60 * COST_X }, { id: 'lamp', e: '💡', n: 'Лампа', p: 20 * COST_X },
+  { id: 'tv', e: '📺', n: 'ТВ', p: 80 * COST_X }, { id: 'plant', e: '🪴', n: 'Цветок', p: 15 * COST_X }, { id: 'books', e: '📚', n: 'Книги', p: 30 * COST_X }
 ];
-const REWARD = 5;      // монет за запись
-const FIX = 15;        // монет за +1 прочности
+const REWARD = 5;      // монет за запись (награда не умножается)
+const FIX = 15 * COST_X;    // монет за +1 прочности
 const INCOME = 0.1;    // монет/сек за каждую заполненную клетку прочности
 const ENTER_D = 2;     // внутрь можно войти, если домик не в разрухе
 const FURN_LOSS = 25;  // потеря прочности мебели за день без записи
@@ -79,7 +80,7 @@ const sphName = s => s.id === 'work' ? stOf().sphere : s.name;
 const variant = () => stOf().variant;
 const streakN = () => (S.streak.last && S.streak.last >= addDays(dkey(), -1)) ? S.streak.n : 0;
 const lastEntry = id => S.entries.find(e => e.sphere === id);
-const fCost = h => h.f.reduce((a, f) => a + (f ? Math.ceil((100 - f.d) / 25) * 5 : 0), 0);
+const fCost = h => h.f.reduce((a, f) => a + (f ? Math.ceil((100 - f.d) / 25) * 5 * COST_X : 0), 0);
 
 /* Оффлайн-приток монет и ночное «ветшание»: день без записи в сфере = −1 к прочности */
 S.coins += Math.min((Date.now() - S.t) / 1000, 8 * 3600) * rate();
@@ -139,15 +140,14 @@ function flowerSVG() {
 function buildHud(pulse) {
   const n = streakN(), seg = Math.round(pips() / 2);
   $('hud').innerHTML = `
-  <div class="top"><div class="pill">${ICON.heart}<span>${n} ${dayWord(n)}</span></div>
-    <button class="btn" style="min-height:44px;box-shadow:3px 3px 0 ${INK}" data-a="diary">${ICON.book}Дневник</button></div>
-  <div class="card"><div class="line"><h1>Городок</h1><span>Восстановлен на ${Math.round(pips() / 20 * 100)}%</span></div>
-    <div class="seg" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="${i < seg ? 'background:#3FA34D' : ''}"></i>`).join('')}</div>
-    <div class="line"><small id="coinTxt"></small><button id="flowerBtn" data-a="flower" aria-label="Мой цветок">${flowerSVG()}</button></div></div>`;
+  <div class="top"><div class="pill">${ICON.heart}<span>${n} ${dayWord(n)}</span></div><div class="pill" id="coinTxt"></div>
+    <button id="flowerBtn" data-a="flower" aria-label="Мой цветок">${flowerSVG()}</button>
+    <button class="btn" style="min-height:44px;padding:4px 10px;flex:1" data-a="diary" aria-label="Дневник">${ICON.book}</button></div>
+  <div class="bar"><span class="px">Городок ${Math.round(pips() / 20 * 100)}%</span><div class="seg" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="${i < seg ? 'background:#3FA34D' : ''}"></i>`).join('')}</div></div>`;
   tickHud();
-  if (pulse) { const b = $('flowerBtn'); b.classList.add('pulse'); }
+  if (pulse) $('flowerBtn').classList.add('pulse');
 }
-function tickHud() { const e = $('coinTxt'); if (e) e.textContent = `🪙 ${Math.floor(S.coins)} · +${(rate() * 60).toFixed(1)}/мин · 🌸 ${pips()}/20`; }
+function tickHud() { const e = $('coinTxt'); if (e) e.textContent = `🪙 ${Math.floor(S.coins)}`; }
 
 /* ---------- Карточка ближайшего домика ---------- */
 let near = -1, sheetMode = null, sheetId = null, cur = 'main', curArg;
@@ -156,9 +156,8 @@ function updateNear() {
   if (near < 0 || sheetMode || cur !== 'main') { el.style.display = 'none'; return; }
   const s = SPH[near], h = S.h[s.id], st = Domik.stateOf(h.d);
   el.style.display = 'block';
-  el.innerHTML = `<div class="card"><div class="line"><b class="px" style="font-size:18px">${sphName(s)}</b><span class="tag ${st}">${TAG[st]} · ${h.d}/5</span></div>
-    <div style="margin:8px 0">${pipsBar(h.d, s.col)}</div>
-    <div class="row" style="margin-top:0"><button class="btn sm" data-a="house" data-v="${s.id}">Открыть домик</button><button class="btn sm y" data-a="add" data-v="${s.id}">Записать</button></div></div>`;
+  el.innerHTML = `<div class="card nc"><div class="line" style="align-items:center"><b class="px" style="font-size:16px">${sphName(s)}</b>${pipsBar(h.d, s.col)}<span class="tag ${st}">${TAG[st]}</span></div>
+    <div class="row"><button class="btn sm" data-a="house" data-v="${s.id}">Домик</button><button class="btn sm y" data-a="add" data-v="${s.id}">Записать</button></div></div>`;
 }
 
 /* ---------- Экраны ---------- */
